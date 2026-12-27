@@ -2,7 +2,16 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = (
+  import.meta.env.VITE_API_URL ||
+  "http://localhost:5000/api"
+).replace(/\/$/, "");
+
+const API_BASE_URL = API_URL.replace(/\/api$/, "");
+const WS_BASE_URL = API_BASE_URL.replace(/^http/, "ws");
+
+console.log("API URL:", API_URL);
+console.log("WebSocket URL:", WS_BASE_URL);
 const MATCH_ID = "6b3120f9f99bc396ad7b53b0";
 
 function App() {
@@ -62,7 +71,7 @@ function App() {
     if (!match) return;
 
     const socket = new WebSocket(
-      `ws://localhost:5000/ws?matchId=${MATCH_ID}&since=0`
+      `${WS_BASE_URL}/ws?matchId=${MATCH_ID}&since=0`
     );
 
     socket.onopen = () => {
